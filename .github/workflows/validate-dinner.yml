@@ -8,7 +8,7 @@ on:
       source_ref:
         description: "Private source branch or commit"
         required: true
-        default: "feature/dinner-rubric-20261130"
+        default: "feature/dinner-365-no-soups-20261130"
         type: string
 permissions:
   contents: read
@@ -54,3 +54,5 @@ jobs:
 # Revalidate after Worker schedule branch ordering fix.
 
 # Revalidate after Worker KV test mock fix.
+
+# Editorial validation run for 365 unique recipes.
