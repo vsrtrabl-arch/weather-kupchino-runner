@@ -92,7 +92,7 @@ jobs:
 
       - name: Install project dependencies
         working-directory: source
-        run: python -m pip install --disable-pip-version-check -r source/requirements.txt
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
 
       - name: Publish GIF and two personal forecasts with D1 idempotency
         working-directory: source
