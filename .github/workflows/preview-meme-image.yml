@@ -18,6 +18,11 @@ on:
         required: false
         type: string
         default: "main"
+      preview_meme_id:
+        description: "Optional exact meme ID; defaults to a curated everyday-life scene"
+        required: false
+        type: string
+        default: "everyday_bag_bags-single_scene"
       run_image_preview:
         description: "Generate a real image preview (uses image generation credits)"
         required: false
@@ -117,6 +122,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TARGET_DATE: ${{ inputs.target_date || '2026-12-01' }}
+          PREVIEW_MEME_ID: ${{ inputs.preview_meme_id || 'everyday_bag_bags-single_scene' }}
         run: |
           python - <<'PY'
           import json
@@ -135,9 +141,20 @@ jobs:
           )
           date_key = target.isoformat()
           meme_id = reserve_for_date(date_key)
-          meme = next(item for item in MEMES if item["id"] == meme_id)
           with open("meme_history.json", "r", encoding="utf-8") as file:
               history = json.load(file)
+          preview_meme_id = os.environ.get("PREVIEW_MEME_ID", "").strip()
+          if preview_meme_id:
+              selected = next((item for item in MEMES if item["id"] == preview_meme_id), None)
+              if selected is None:
+                  raise ValueError(f"Unknown preview meme ID: {preview_meme_id}")
+              meme_id = preview_meme_id
+              history.setdefault("reservations", {})[date_key] = meme_id
+              history.setdefault("scene_reservations", {})[date_key] = meme_id.rsplit("-", 1)[0]
+              history.setdefault("category_reservations", {})[date_key] = selected["category"]
+              with open("meme_history.json", "w", encoding="utf-8") as file:
+                  json.dump(history, file, ensure_ascii=False, indent=2)
+          meme = next(item for item in MEMES if item["id"] == meme_id)
           style_id = history.get("style_reservations", {}).get(date_key)
           prompt = build_meme_image_prompt(meme, target, style_id=style_id)
 
