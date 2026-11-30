@@ -1,5 +1,8 @@
 name: Validate Dinner Rubric (public runner)
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/validate-dinner.yml"
   push:
     paths:
       - ".github/workflows/validate-dinner.yml"
