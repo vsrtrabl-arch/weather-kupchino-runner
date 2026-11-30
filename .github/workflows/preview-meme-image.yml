@@ -136,7 +136,10 @@ jobs:
           date_key = target.isoformat()
           meme_id = reserve_for_date(date_key)
           meme = next(item for item in MEMES if item["id"] == meme_id)
-          prompt = build_meme_image_prompt(meme, target)
+          with open("meme_history.json", "r", encoding="utf-8") as file:
+              history = json.load(file)
+          style_id = history.get("style_reservations", {}).get(date_key)
+          prompt = build_meme_image_prompt(meme, target, style_id=style_id)
 
           with open("meme_preview_prompt.txt", "w", encoding="utf-8") as file:
               file.write(prompt)
@@ -147,6 +150,7 @@ jobs:
                   "category": meme["category"],
                   "title": meme["title"],
                   "format": meme["format_name"],
+                  "style_id": style_id,
                   "image_text": meme["image_text"],
                   "caption": meme["caption"],
                   "prompt_length": len(prompt),
