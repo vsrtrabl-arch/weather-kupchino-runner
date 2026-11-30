@@ -1,4 +1,4 @@
-# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests, publisher idempotency, partial-delivery blocking and Quiz Worker syntax.
+# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests, publisher idempotency, partial-delivery blocking, completed-package no-op and Quiz Worker syntax.
 name: Validate Weekly Horoscope Automation
 
 on:
