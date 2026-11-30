@@ -73,3 +73,5 @@ jobs:
 # Re-run after source branch advanced to f9e24290ee78598e697f23ff83d070f9f668b28c.
 
 # Revalidate duplicate-title collision fix in final source.
+
+# Revalidate four-step, two-serving, <=35-minute recipe constraints.
