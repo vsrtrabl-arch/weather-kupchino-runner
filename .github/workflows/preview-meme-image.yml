@@ -150,7 +150,7 @@ jobs:
                   "image_text": meme["image_text"],
                   "caption": meme["caption"],
                   "prompt_length": len(prompt),
-                  "category_count": 9,
+                  "category_count": 8,
                   "telegram_delivery": False
               }, file, ensure_ascii=False, indent=2)
 
