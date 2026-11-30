@@ -1,0 +1,65 @@
+name: Prepare Weekly Horoscope (public runner)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "Воскресенье выпуска YYYY-MM-DD"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-horoscope-preparation
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout private project source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: main
+          token: \${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+
+      - name: Install project dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Validate weekly package locally (no queue or Telegram)
+        working-directory: source
+        env:
+          TARGET_DATE: \${{ inputs.target_date }}
+        run: |
+          python -m py_compile weekly_digest.py weekly_forecast.py weekly_media.py weekly_queue.py
+          python weekly_queue.py --dry-run --date "$TARGET_DATE"
+
+      - name: Generate GIF, prepare both forecasts and enqueue weekly package
+        working-directory: source
+        env:
+          WORKPLACE_QUEUE_SECRET: \${{ secrets.WORKPLACE_QUEUE_SECRET }}
+          TARGET_DATE: \${{ inputs.target_date }}
+        run: python weekly_queue.py --prepare --date "$TARGET_DATE"
+
+      - name: Save prepared animation for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-horoscope-gif-\${{ github.run_id }}
+          path: source/weekly_horoscope.gif
+          if-no-files-found: warn
+          retention-days: 7
