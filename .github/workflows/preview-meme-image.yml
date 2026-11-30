@@ -95,18 +95,18 @@ jobs:
           python - <<'PY'
           from memes import MEMES, MEME_SCENES
 
-          assert len(MEME_SCENES) == 125, f"Expected 125 scenes, got {len(MEME_SCENES)}"
-          assert len(MEMES) == 405, f"Expected 405 meme entries, got {len(MEMES)}"
+          assert len(MEME_SCENES) == 120, f"Expected 120 scenes, got {len(MEME_SCENES)}"
+          assert len(MEMES) == 400, f"Expected 400 meme entries, got {len(MEMES)}"
           ids = [item["id"] for item in MEMES]
           assert len(ids) == len(set(ids)), "Duplicate meme variant IDs"
           assert all(item.get("image_text") and item.get("caption") for item in MEMES)
           assert all(item.get("visual_direction") and item.get("search") for item in MEMES)
           categories = {item["category"] for item in MEMES}
-          assert len(categories) == 9, f"Expected 9 broad categories, got {categories}"
+          assert len(categories) == 8, f"Expected 8 broad categories, got {categories}"
           assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 365
-          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 40
+          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 35
           assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 85
-          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 40
+          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 35
           print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme variants and their required fields.")
           PY
 
