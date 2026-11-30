@@ -1,6 +1,11 @@
 name: Publish Weekly Horoscope (public runner)
 
 on:
+  schedule:
+    # Recovery checks at 18:15, 18:30 and 18:45 Moscow time.
+    - cron: "15 15 * * 0"
+    - cron: "30 15 * * 0"
+    - cron: "45 15 * * 0"
   workflow_dispatch:
     inputs:
       confirm_publish:
@@ -53,6 +58,7 @@ jobs:
           TARGET_DATE: ${{ inputs.target_date }}
         run: |
           python -m py_compile weekly_queue_publisher.py delivery_ledger.py quiz_telegram.py
+          TARGET_DATE="${TARGET_DATE:-$(TZ=Europe/Moscow date +%F)}"
           python weekly_queue_publisher.py --dry-run --date "$TARGET_DATE"
 
       - name: Check D1 delivery ledger readiness
@@ -70,7 +76,7 @@ jobs:
   publish:
     name: Publish confirmed weekly horoscope package
     needs: preflight
-    if: ${{ inputs.confirm_publish == true }}
+    if: ${{ inputs.confirm_publish == true || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -102,4 +108,6 @@ jobs:
           QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
           QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
           TARGET_DATE: ${{ inputs.target_date }}
-        run: python weekly_queue_publisher.py --publish --date "$TARGET_DATE"
+        run: |
+          TARGET_DATE="${TARGET_DATE:-$(TZ=Europe/Moscow date +%F)}"
+          python weekly_queue_publisher.py --publish --date "$TARGET_DATE"
