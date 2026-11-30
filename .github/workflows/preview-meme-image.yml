@@ -211,3 +211,5 @@ jobs:
 # Preview the scene-matched single-frame composition for the everyday-life gag.
 
 # Generate one curated non-logistics scene without any Telegram delivery.
+
+# Retry the curated everyday photo preview after prompt compaction.
