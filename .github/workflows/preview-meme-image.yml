@@ -190,3 +190,5 @@ jobs:
 # Re-run after compacting prompt text and updating regression expectations.
 
 # Re-run after aligning the photo-style regression assertion.
+
+# Preview the scene-matched single-frame composition for the everyday-life gag.
