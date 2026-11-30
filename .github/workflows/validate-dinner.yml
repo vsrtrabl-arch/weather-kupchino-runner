@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - ".github/workflows/validate-dinner.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/validate-dinner.yml"
   workflow_dispatch:
     inputs:
       source_ref:
