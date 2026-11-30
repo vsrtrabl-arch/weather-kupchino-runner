@@ -7,6 +7,11 @@ on:
         description: "Воскресенье выпуска YYYY-MM-DD"
         required: true
         type: string
+      allow_backfill:
+        description: "Разрешить разовое восстановление только за предыдущее воскресенье"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -44,16 +49,23 @@ jobs:
         working-directory: source
         env:
           TARGET_DATE: ${{ inputs.target_date }}
+          ALLOW_BACKFILL: ${{ inputs.allow_backfill }}
         run: |
+          BACKFILL_FLAG=""
+          if [[ "$ALLOW_BACKFILL" == "true" ]]; then BACKFILL_FLAG="--allow-backfill"; fi
           python -m py_compile weekly_digest.py weekly_forecast.py weekly_media.py weekly_queue.py
-          python weekly_queue.py --dry-run --date "$TARGET_DATE"
+          python weekly_queue.py --dry-run --date "$TARGET_DATE" $BACKFILL_FLAG
 
       - name: Generate GIF, prepare both forecasts and enqueue weekly package
         working-directory: source
         env:
           WORKPLACE_QUEUE_SECRET: ${{ secrets.WORKPLACE_QUEUE_SECRET }}
           TARGET_DATE: ${{ inputs.target_date }}
-        run: python weekly_queue.py --prepare --date "$TARGET_DATE"
+          ALLOW_BACKFILL: ${{ inputs.allow_backfill }}
+        run: |
+          BACKFILL_FLAG=""
+          if [[ "$ALLOW_BACKFILL" == "true" ]]; then BACKFILL_FLAG="--allow-backfill"; fi
+          python weekly_queue.py --prepare --date "$TARGET_DATE" $BACKFILL_FLAG
 
       - name: Save prepared animation for inspection
         if: always()
