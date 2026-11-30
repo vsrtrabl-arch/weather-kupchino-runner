@@ -57,3 +57,5 @@ jobs:
 # Revalidate after Worker schedule branch ordering fix.
 
 # Revalidate after Worker KV test mock fix.
+
+# Revalidate after exact 365-entry catalogue assertion.
