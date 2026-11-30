@@ -1,5 +1,8 @@
 name: Diagnose Dinner Delivery (read-only)
 on:
+  push:
+    paths:
+      - ".github/workflows/diagnose-dinner-delivery.yml"
   pull_request:
     paths:
       - ".github/workflows/diagnose-dinner-delivery.yml"
