@@ -52,3 +52,5 @@ jobs:
           python dinner_preparer.py --dry-run --date 2026-12-02
 
 # Revalidate after Worker schedule branch ordering fix.
+
+# Revalidate after Worker KV test mock fix.
