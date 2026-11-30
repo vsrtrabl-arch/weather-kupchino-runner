@@ -100,8 +100,10 @@ jobs:
           assert all(item.get("visual_direction") and item.get("search") for item in MEMES)
           categories = {item["category"] for item in MEMES}
           assert len(categories) == 9, f"Expected 9 broad categories, got {categories}"
-          assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 85
+          assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 365
           assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 40
+          assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 85
+          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 40
           print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme variants and their required fields.")
           PY
 
