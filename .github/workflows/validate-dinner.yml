@@ -61,3 +61,5 @@ jobs:
 # Editorial validation run for 365 unique recipes.
 
 # Trigger clean validation after previous run released concurrency group.
+
+# Revalidate final catalogue and grammar tests after documentation update.
