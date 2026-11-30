@@ -67,3 +67,5 @@ jobs:
 # Final source branch head revalidation after the last recipe wording commit.
 
 # Revalidate corrected title grammar assertion on the current private branch head.
+
+# Revalidate the final editorial corrections in the private dinner source.
