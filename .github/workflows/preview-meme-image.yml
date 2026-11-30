@@ -182,3 +182,5 @@ jobs:
 # Trigger isolated preview for the balanced photorealistic meme style palette.
 
 # Re-run isolated preview with photo-first weighted style selection.
+
+# Re-run after trimming the strict photographic prompt to the provider limit.
