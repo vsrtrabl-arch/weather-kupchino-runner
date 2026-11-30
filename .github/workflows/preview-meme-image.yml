@@ -213,3 +213,5 @@ jobs:
 # Generate one curated non-logistics scene without any Telegram delivery.
 
 # Retry the curated everyday photo preview after prompt compaction.
+
+# Generate the curated everyday bag-of-bags preview after all validations pass.
