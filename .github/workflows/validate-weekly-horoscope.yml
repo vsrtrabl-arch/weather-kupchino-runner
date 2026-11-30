@@ -1,4 +1,4 @@
-# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests, publisher idempotency and partial-delivery behavior.
+# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests, publisher idempotency, partial-delivery blocking and Quiz Worker syntax.
 name: Validate Weekly Horoscope Automation
 
 on:
@@ -52,6 +52,7 @@ jobs:
         run: |
           python -m py_compile weekly_digest.py weekly_forecast.py weekly_media.py weekly_queue.py weekly_queue_publisher.py delivery_ledger.py quiz_telegram.py
           node --check cloudflare-recovery/worker.js
+          node --check quiz-worker/worker.js
 
       - name: Test weekly digest and queue
         working-directory: source
