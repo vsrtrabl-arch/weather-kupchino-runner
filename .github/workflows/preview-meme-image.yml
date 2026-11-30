@@ -13,6 +13,11 @@ on:
         description: "Moscow date to preview (YYYY-MM-DD; blank means today)"
         required: false
         type: string
+      source_ref:
+        description: "Private source branch or commit to preview (default main)"
+        required: false
+        type: string
+        default: "main"
       run_image_preview:
         description: "Generate a real image preview (uses image generation credits)"
         required: false
@@ -44,7 +49,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
-          ref: main
+          ref: ${{ inputs.source_ref || 'main' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
@@ -62,7 +67,7 @@ jobs:
 
       - name: Compile meme modules
         working-directory: source
-        run: python -m py_compile memes.py reserve_meme.py meme_generator.py daily_digest.py fact_publisher.py fact_preparer.py fact_queue_publisher.py
+        run: python -m py_compile meme_everyday_catalog.py memes.py reserve_meme.py meme_generator.py daily_digest.py fact_publisher.py fact_preparer.py fact_queue_publisher.py
 
       - name: Test Telegram rubric hashtags and publication formatting
         working-directory: source
@@ -87,12 +92,16 @@ jobs:
           python - <<'PY'
           from memes import MEMES, MEME_SCENES
 
-          assert len(MEME_SCENES) == 85, f"Expected 85 scenes, got {len(MEME_SCENES)}"
-          assert len(MEMES) == 365, f"Expected 365 meme variants, got {len(MEMES)}"
+          assert len(MEME_SCENES) == 125, f"Expected 125 scenes, got {len(MEME_SCENES)}"
+          assert len(MEMES) == 405, f"Expected 405 meme entries, got {len(MEMES)}"
           ids = [item["id"] for item in MEMES]
           assert len(ids) == len(set(ids)), "Duplicate meme variant IDs"
           assert all(item.get("image_text") and item.get("caption") for item in MEMES)
           assert all(item.get("visual_direction") and item.get("search") for item in MEMES)
+          categories = {item["category"] for item in MEMES}
+          assert len(categories) == 9, f"Expected 9 broad categories, got {categories}"
+          assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 85
+          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 40
           print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme variants and their required fields.")
           PY
 
@@ -136,6 +145,7 @@ jobs:
                   "image_text": meme["image_text"],
                   "caption": meme["caption"],
                   "prompt_length": len(prompt),
+                  "category_count": 9,
                   "telegram_delivery": False
               }, file, ensure_ascii=False, indent=2)
 
