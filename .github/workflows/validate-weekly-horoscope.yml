@@ -12,7 +12,7 @@ on:
       source_ref:
         description: "Ветка исходного приватного репозитория"
         required: false
-        default: "main"
+        default: "fix/weekly-publisher-cloudflare-1010-ua-20261130"
         type: string
 
 permissions:
