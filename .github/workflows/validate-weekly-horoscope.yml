@@ -65,6 +65,6 @@ jobs:
         working-directory: source
         run: node --test tests/test_weekly_worker_schedule.mjs
 
-      - name: Build a weekly preview for the next publication Sunday without external calls
+      - name: Build a weekly preview for the next publication Sunday without external calls; verifies shared GIF tags
         working-directory: source
         run: python weekly_queue.py --dry-run --date 2026-12-06
