@@ -186,3 +186,5 @@ jobs:
 # Re-run after trimming the strict photographic prompt to the provider limit.
 
 # Re-run after refining candid photographic scene direction.
+
+# Re-run after compacting prompt text and updating regression expectations.
