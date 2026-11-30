@@ -27,7 +27,7 @@ jobs:
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
           ref: main
-          token: \${{ secrets.SOURCE_REPO_TOKEN }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -46,11 +46,11 @@ jobs:
       - name: Read and compare KV queue with D1 ledger (read-only)
         working-directory: source
         env:
-          TARGET_DATE: \${{ inputs.target_date }}
-          RECIPE_ID: \${{ inputs.recipe_id }}
-          WORKPLACE_QUEUE_SECRET: \${{ secrets.WORKPLACE_QUEUE_SECRET }}
-          QUIZ_WORKER_URL: \${{ secrets.QUIZ_WORKER_URL }}
-          QUIZ_SYNC_SECRET: \${{ secrets.QUIZ_SYNC_SECRET }}
+          TARGET_DATE: ${{ inputs.target_date }}
+          RECIPE_ID: ${{ inputs.recipe_id }}
+          WORKPLACE_QUEUE_SECRET: ${{ secrets.WORKPLACE_QUEUE_SECRET }}
+          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
+          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
         run: |
           set -euo pipefail
           python diagnose_dinner_delivery.py --date "$TARGET_DATE" --recipe-id "$RECIPE_ID"
