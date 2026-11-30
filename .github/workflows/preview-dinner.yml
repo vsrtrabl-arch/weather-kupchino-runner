@@ -8,7 +8,7 @@ on:
       source_ref:
         description: "Private source branch or commit"
         required: false
-        default: "feature/dinner-rubric-20261130"
+        default: "feature/dinner-365-no-soups-20261130"
         type: string
       target_date:
         description: "Recipe date YYYY-MM-DD"
@@ -47,10 +47,13 @@ jobs:
         run: |
           set -euo pipefail
           python -m py_compile dinner_recipes.py dinner_preparer.py
-          python dinner_preparer.py --image-only --date "$TARGET_DATE"
+          for recipe_date in 2026-12-01 2026-12-02 2026-12-03; do
+            python dinner_preparer.py --image-only --date "$recipe_date"
+            cp dinner.png "dinner-preview-$recipe_date.png"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: dinner-image-preview-${{ inputs.target_date || '2026-12-01' }}
-          path: source/dinner.png
+          path: source/dinner-preview-*.png
           if-no-files-found: error
           retention-days: 7
