@@ -63,3 +63,5 @@ jobs:
 # Trigger clean validation after previous run released concurrency group.
 
 # Revalidate final catalogue and grammar tests after documentation update.
+
+# Final source branch head revalidation after the last recipe wording commit.
