@@ -1,4 +1,4 @@
-# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests; refreshed after test-fixture correction.
+# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests, publisher idempotency and partial-delivery behavior.
 name: Validate Weekly Horoscope Automation
 
 on:
@@ -58,6 +58,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_weekly_digest.py" -v
           python -m unittest discover -s tests -p "test_weekly_queue.py" -v
+          python -m unittest discover -s tests -p "test_weekly_queue_publisher.py" -v
 
       - name: Test Worker schedule isolation
         working-directory: source
