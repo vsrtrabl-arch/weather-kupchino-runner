@@ -54,3 +54,5 @@ jobs:
 # Revalidate after Worker schedule branch ordering fix.
 
 # Validate Sunday dinner and weekly schedule overlap regressions.
+
+# Re-run after fixing the date fixture in the schedule regression test.
