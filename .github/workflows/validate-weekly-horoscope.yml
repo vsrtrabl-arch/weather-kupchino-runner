@@ -67,4 +67,4 @@ jobs:
 
       - name: Build a weekly preview without external calls
         working-directory: source
-        run: python weekly_queue.py --dry-run --date 2026-11-29
+        run: python weekly_queue.py --dry-run --date 2026-12-06
