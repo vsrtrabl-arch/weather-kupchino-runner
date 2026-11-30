@@ -8,7 +8,7 @@ on:
       source_ref:
         description: "Private source branch or commit"
         required: true
-        default: "feature/dinner-rubric-20261130"
+        default: "fix/dinner-weekly-worker-schedule-20261130"
         type: string
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
-          ref: ${{ inputs.source_ref || 'feature/dinner-rubric-20261130' }}
+          ref: ${{ inputs.source_ref || 'fix/dinner-weekly-worker-schedule-20261130' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
@@ -53,4 +53,4 @@ jobs:
 
 # Revalidate after Worker schedule branch ordering fix.
 
-# Revalidate after Worker KV test mock fix.
+# Validate Sunday dinner and weekly schedule overlap regressions.
