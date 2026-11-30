@@ -1,0 +1,49 @@
+name: Validate Dinner Rubric (public runner)
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Private source branch or commit"
+        required: true
+        default: "feature/dinner-rubric-20261130"
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: dinner-rubric-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout private project source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+      - name: Install dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Compile dinner modules and Worker
+        working-directory: source
+        run: |
+          python -m py_compile dinner_recipes.py dinner_preparer.py dinner_publisher.py
+          node --check cloudflare-recovery/worker.js
+          node --test tests/test_worker_schedule.mjs
+      - name: Run dinner rubric tests
+        working-directory: source
+        run: python -m unittest discover -s tests -p "test_dinner_*.py" -v
+      - name: Dry-run recipe previews (no image, queue, D1 or Telegram)
+        working-directory: source
+        run: |
+          python dinner_preparer.py --dry-run --date 2026-12-01
+          python dinner_preparer.py --dry-run --date 2026-12-02
