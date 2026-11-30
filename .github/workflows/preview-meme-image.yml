@@ -107,7 +107,7 @@ jobs:
           assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 35
           assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 85
           assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 35
-          print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme variants and their required fields.")
+          print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme entries across 8 broad categories.")
           PY
 
       - name: Generate one real meme image preview (no Telegram delivery)
