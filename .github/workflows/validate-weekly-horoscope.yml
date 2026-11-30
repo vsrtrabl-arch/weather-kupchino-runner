@@ -1,4 +1,4 @@
-# Validates the weekly automation against the matching private-source feature branch.
+# Validates the weekly automation against the matching private-source feature branch; includes queue, idempotency and schedule tests.
 name: Validate Weekly Horoscope Automation
 
 on:
