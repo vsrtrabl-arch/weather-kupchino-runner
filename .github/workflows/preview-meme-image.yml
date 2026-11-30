@@ -13,11 +13,19 @@ on:
         description: "Moscow date to preview (YYYY-MM-DD; blank means today)"
         required: false
         type: string
+      source_ref:
+        description: "Private source branch or commit to preview (default main)"
+        required: false
+        type: string
+        default: "main"
       run_image_preview:
         description: "Generate a real image preview (uses image generation credits)"
         required: false
         type: boolean
         default: false
+  pull_request:
+    paths:
+      - ".github/workflows/preview-meme-image.yml"
   push:
     branches:
       - main
@@ -44,7 +52,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && 'feature/meme-rework-20261130' || inputs.source_ref || 'main' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
@@ -62,7 +70,7 @@ jobs:
 
       - name: Compile meme modules
         working-directory: source
-        run: python -m py_compile memes.py reserve_meme.py meme_generator.py daily_digest.py fact_publisher.py fact_preparer.py fact_queue_publisher.py
+        run: python -m py_compile meme_everyday_catalog.py memes.py reserve_meme.py meme_generator.py daily_digest.py fact_publisher.py fact_preparer.py fact_queue_publisher.py
 
       - name: Test Telegram rubric hashtags and publication formatting
         working-directory: source
@@ -87,13 +95,19 @@ jobs:
           python - <<'PY'
           from memes import MEMES, MEME_SCENES
 
-          assert len(MEME_SCENES) == 85, f"Expected 85 scenes, got {len(MEME_SCENES)}"
-          assert len(MEMES) == 365, f"Expected 365 meme variants, got {len(MEMES)}"
+          assert len(MEME_SCENES) == 120, f"Expected 120 scenes, got {len(MEME_SCENES)}"
+          assert len(MEMES) == 400, f"Expected 400 meme entries, got {len(MEMES)}"
           ids = [item["id"] for item in MEMES]
           assert len(ids) == len(set(ids)), "Duplicate meme variant IDs"
           assert all(item.get("image_text") and item.get("caption") for item in MEMES)
           assert all(item.get("visual_direction") and item.get("search") for item in MEMES)
-          print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme variants and their required fields.")
+          categories = {item["category"] for item in MEMES}
+          assert len(categories) == 8, f"Expected 8 broad categories, got {categories}"
+          assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 365
+          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEMES) == 35
+          assert sum(item["category"] == "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 85
+          assert sum(item["category"] != "ЛОГИСТИКА И ТРАНСПОРТ" for item in MEME_SCENES) == 35
+          print(f"Validated {len(MEME_SCENES)} scenes, {len(MEMES)} meme entries across 8 broad categories.")
           PY
 
       - name: Generate one real meme image preview (no Telegram delivery)
@@ -136,6 +150,7 @@ jobs:
                   "image_text": meme["image_text"],
                   "caption": meme["caption"],
                   "prompt_length": len(prompt),
+                  "category_count": 8,
                   "telegram_delivery": False
               }, file, ensure_ascii=False, indent=2)
 
