@@ -8,7 +8,7 @@ on:
       source_ref:
         description: "Private source branch or commit"
         required: true
-        default: "fix/dinner-weekly-worker-schedule-20261130"
+        default: "main"
         type: string
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
-          ref: ${{ inputs.source_ref || 'fix/dinner-weekly-worker-schedule-20261130' }}
+          ref: ${{ inputs.source_ref || 'main' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
@@ -56,3 +56,5 @@ jobs:
 # Validate Sunday dinner and weekly schedule overlap regressions.
 
 # Re-run after fixing the date fixture in the schedule regression test.
+
+# Validate the merged private main branch after PR #23.
