@@ -184,3 +184,5 @@ jobs:
 # Re-run isolated preview with photo-first weighted style selection.
 
 # Re-run after trimming the strict photographic prompt to the provider limit.
+
+# Re-run after refining candid photographic scene direction.
