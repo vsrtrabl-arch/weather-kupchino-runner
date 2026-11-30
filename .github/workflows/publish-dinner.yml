@@ -1,0 +1,81 @@
+name: Publish Dinner Recipe (public runner)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_publish:
+        description: "Разрешить публикацию ужина в Telegram"
+        required: true
+        default: false
+        type: boolean
+      target_date:
+        description: "Дата выпуска YYYY-MM-DD"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: daily-channel-publication
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private project source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: main
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+      - name: Install dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Validate queued dinner and D1 readiness (no Telegram send)
+        working-directory: source
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          WORKPLACE_QUEUE_SECRET: ${{ secrets.WORKPLACE_QUEUE_SECRET }}
+          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
+          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
+        run: |
+          python -m py_compile dinner_recipes.py dinner_preparer.py dinner_publisher.py delivery_ledger.py
+          python dinner_publisher.py --dry-run --date "$TARGET_DATE"
+          python - <<'PY'
+          from delivery_ledger import DeliveryLedger
+          DeliveryLedger().preflight("@WeatherKupchino")
+          print("D1 preflight passed.")
+          PY
+  publish:
+    needs: preflight
+    if: ${{ inputs.confirm_publish == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private project source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: main
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Publish one confirmed dinner recipe
+        working-directory: source
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          WORKPLACE_QUEUE_SECRET: ${{ secrets.WORKPLACE_QUEUE_SECRET }}
+          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
+          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python dinner_publisher.py --publish --date "$TARGET_DATE"
