@@ -1,0 +1,63 @@
+name: Validate Daily Queue Diagnostics
+
+# PR validation checks the matching private-source feature branch without production calls; refreshed after the history-key test addition.
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/diagnose-daily-queues.yml"
+      - ".github/workflows/validate-daily-queue-diagnostics.yml"
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Ветка, тег или commit приватного исходника"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-queue-diagnostics-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Test read-only daily queue diagnostics
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout private project source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.source_ref || 'main') || 'feat/read-only-daily-queue-diagnostics-20261201' }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+
+      - name: Install project dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Compile diagnostics and check Worker syntax
+        working-directory: source
+        run: |
+          python -m py_compile diagnose_daily_queues.py delivery_ledger.py
+          node --check cloudflare-recovery/worker.js
+
+      - name: Test queue diagnostic classifications and read-only ledger usage
+        working-directory: source
+        run: python -m unittest tests/test_daily_queue_diagnostics.py -v
+
+      - name: Test Worker schedule and read-only queue endpoint
+        working-directory: source
+        run: node --test tests/test_worker_schedule.mjs
