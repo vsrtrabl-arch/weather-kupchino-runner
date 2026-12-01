@@ -99,7 +99,7 @@ jobs:
           from difflib import SequenceMatcher
           import re
           from astrology import get_daily_personal_forecasts_by_person
-          from config import PERSON_ORDER
+          from config import FORECAST_TOPICS, PERSON_ORDER
 
           days = [date(2026, 11, 25) + timedelta(days=offset) for offset in range(7)]
           forecasts = {name: [] for name in PERSON_ORDER}
@@ -112,8 +112,8 @@ jobs:
               daily = get_daily_personal_forecasts_by_person(day)
               for name in PERSON_ORDER:
                   text = daily[name]
-                  assert text.count("<b>") == 5, (day, name, text.count("<b>"))
-                  assert "<b>Общий итог дня:</b>" in text
+                  assert all(f"<b>{topic}</b>" in text for topic in FORECAST_TOPICS), (day, name)
+                  assert text.count("<b>Общий итог дня:</b>") == 1, (day, name)
                   forecasts[name].append(normalize(text))
 
           for name in PERSON_ORDER:
