@@ -1,5 +1,7 @@
 name: Validate Daily Queue Diagnostics
 
+# PR validation checks the matching private-source feature branch without production calls.
+
 on:
   pull_request:
     paths:
