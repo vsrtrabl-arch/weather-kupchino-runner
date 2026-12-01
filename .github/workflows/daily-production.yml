@@ -91,6 +91,31 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Generate Vladimir horoscope for 2026-12-02 (preview only)
+        working-directory: source
+        run: |
+          python - <<'PY'
+          from datetime import date
+          from astrology import get_daily_personal_forecasts_by_person
+          forecasts = get_daily_personal_forecasts_by_person(date(2026, 12, 2))
+          forecast = forecasts["Владимир"]
+          assert forecast.count("<b>") == 7, forecast.count("<b>")
+          assert forecast.count("<b>Общий итог дня:</b>") == 1
+          print("\\n===== ВЛАДИМИР — ГОРОСКОП НА 02.12.2026 =====\\n")
+          print(forecast)
+          print("\\n===== КОНЕЦ ПРЕВЬЮ =====")
+          print("PREVIEW_ONLY=true; Telegram API was not called.")
+          with open("../vladimir_horoscope_2026-12-02.txt", "w", encoding="utf-8") as output:
+              output.write("ВЛАДИМИР — 02.12.2026\\n\\n" + forecast)
+          PY
+
+      - name: Upload Vladimir horoscope preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: vladimir-horoscope-2026-12-02
+          path: vladimir_horoscope_2026-12-02.txt
+          retention-days: 7
+
   daily:
     name: Run daily digest from private source
     if: ${{ github.event_name != 'pull_request' }}
