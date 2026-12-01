@@ -53,6 +53,22 @@ jobs:
         working-directory: source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
+      - name: Validate meme scene and caption catalog
+        working-directory: source
+        run: |
+          python - <<'PY'
+          from memes import MEMES, MEME_SCENES
+
+          scene_count = len(MEME_SCENES)
+          assert scene_count > 0, "Meme scene catalog is empty"
+          assert len({scene["id"] for scene in MEME_SCENES}) == scene_count, "Duplicate meme scene IDs"
+          caption_count = len({item["caption"] for item in MEMES})
+          assert caption_count == scene_count, (
+              f"Expected one unique caption per meme scene ({scene_count}), got {caption_count}"
+          )
+          print(f"Validated {len(MEMES)} memes across {scene_count} unique scenes and captions.")
+          PY
+
       - name: Compile production and Planet fact modules
         working-directory: source
         run: |
@@ -127,15 +143,21 @@ jobs:
           python -m py_compile astrology.py interpretations.py memes.py reserve_meme.py facts.py reserve_fact.py daily_digest.py weekly_digest.py workplace_publisher.py delivery_ledger.py quiz_bank.py reserve_quiz.py quiz_telegram.py quiz_publisher.py
           python workplace_publisher.py --validate-all
           python - <<'PY'
-          from memes import MEMES
+          from memes import MEMES, MEME_SCENES
           from facts import FACTS
           from quiz_bank import load_questions
 
           meme_count = len(MEMES)
+          scene_count = len(MEME_SCENES)
           assert meme_count >= 365, f"Expected at least 365 memes, got {meme_count}"
           assert len({item["id"] for item in MEMES}) == meme_count, "Duplicate meme IDs"
           assert len({item["image_text"] for item in MEMES}) == meme_count, "Duplicate meme texts"
-          assert len({item["caption"] for item in MEMES}) == 85, "Unexpected meme scene/caption catalog"
+          assert scene_count > 0, "Meme scene catalog is empty"
+          assert len({scene["id"] for scene in MEME_SCENES}) == scene_count, "Duplicate meme scene IDs"
+          caption_count = len({item["caption"] for item in MEMES})
+          assert caption_count == scene_count, (
+              f"Expected one unique caption per meme scene ({scene_count}), got {caption_count}"
+          )
           assert len(FACTS) >= 365, f"Expected at least 365 facts, got {len(FACTS)}"
           assert len({item["id"] for item in FACTS}) == len(FACTS), "Duplicate fact IDs"
           assert all(item.get("title") and item.get("text") and item.get("source") for item in FACTS)
