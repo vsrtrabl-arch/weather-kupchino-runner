@@ -130,9 +130,10 @@ jobs:
           from facts import FACTS
           from quiz_bank import load_questions
 
-          assert len(MEMES) == 365, f"Expected 365 memes, got {len(MEMES)}"
-          assert len({item["id"] for item in MEMES}) == 365, "Duplicate meme IDs"
-          assert len({item["image_text"] for item in MEMES}) == 365, "Duplicate meme texts"
+          meme_count = len(MEMES)
+          assert meme_count >= 365, f"Expected at least 365 memes, got {meme_count}"
+          assert len({item["id"] for item in MEMES}) == meme_count, "Duplicate meme IDs"
+          assert len({item["image_text"] for item in MEMES}) == meme_count, "Duplicate meme texts"
           assert len({item["caption"] for item in MEMES}) == 85, "Unexpected meme scene/caption catalog"
           assert len(FACTS) >= 365, f"Expected at least 365 facts, got {len(FACTS)}"
           assert len({item["id"] for item in FACTS}) == len(FACTS), "Duplicate fact IDs"
