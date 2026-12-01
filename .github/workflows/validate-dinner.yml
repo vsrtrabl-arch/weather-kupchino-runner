@@ -39,7 +39,7 @@ jobs:
       - name: Compile dinner modules and Worker
         working-directory: source
         run: |
-          python -m py_compile dinner_recipes.py dinner_preparer.py dinner_publisher.py
+          python -m py_compile dinner_recipes.py dinner_preparer.py dinner_publisher.py dinner_image_qa.py
           node --check cloudflare-recovery/worker.js
           node --test tests/test_worker_schedule.mjs
       - name: Run dinner rubric tests
