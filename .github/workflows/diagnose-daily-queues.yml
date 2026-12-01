@@ -1,0 +1,53 @@
+name: Diagnose Daily KV and D1 Queues
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "Дата диагностики YYYY-MM-DD (Europe/Moscow)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-queue-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Read-only queue and delivery status
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout private project source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: main
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install project dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Compile diagnostic and read-only ledger client
+        working-directory: source
+        run: python -m py_compile diagnose_daily_queues.py delivery_ledger.py
+
+      - name: Read KV queue metadata and D1 delivery states
+        working-directory: source
+        env:
+          WORKPLACE_QUEUE_SECRET: ${{ secrets.WORKPLACE_QUEUE_SECRET }}
+          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
+          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
+          TARGET_DATE: ${{ inputs.target_date }}
+        run: python diagnose_daily_queues.py --date "$TARGET_DATE"
