@@ -37,7 +37,7 @@ jobs:
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
           # The PR changes this public runner, not the private source repository.
-          ref: main
+          ref: fix/daily-horoscope-repetition-20261201
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
