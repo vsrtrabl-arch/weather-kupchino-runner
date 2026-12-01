@@ -39,6 +39,7 @@ jobs:
           # PR validation checks out the same-named private source branch; production always uses main.
           # Re-run isolated source validation after syncing the matching private branch.
           # Re-run after updating the expected winners on overlapping calendar dates.
+          # Re-run after correcting the remaining May 1 overlapping-date assertion.
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
