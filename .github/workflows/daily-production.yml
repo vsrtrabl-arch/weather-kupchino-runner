@@ -91,6 +91,56 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Compare seven consecutive daily horoscope previews without publishing
+        working-directory: source
+        run: |
+          python - <<'PY'
+          from datetime import date, timedelta
+          from difflib import SequenceMatcher
+          import re
+          from astrology import get_daily_personal_forecasts_by_person
+          from config import PERSON_ORDER
+
+          days = [date(2026, 11, 25) + timedelta(days=offset) for offset in range(7)]
+          forecasts = {name: [] for name in PERSON_ORDER}
+
+          def normalize(value):
+              value = re.sub(r"<[^>]+>", " ", value)
+              return " ".join(value.split())
+
+          for day in days:
+              daily = get_daily_personal_forecasts_by_person(day)
+              for name in PERSON_ORDER:
+                  text = daily[name]
+                  assert text.count("<b>") == 5, (day, name, text.count("<b>"))
+                  assert "<b>Общий итог дня:</b>" in text
+                  forecasts[name].append(normalize(text))
+
+          for name in PERSON_ORDER:
+              values = forecasts[name]
+              assert len(set(values)) == 7, (name, "duplicate daily texts")
+              similarities = [
+                  SequenceMatcher(None, values[i], values[j]).ratio()
+                  for i in range(len(values))
+                  for j in range(i + 1, len(values))
+              ]
+              print(
+                  f"{name}: {len(set(values))}/7 distinct texts; "
+                  f"max pairwise similarity={max(similarities):.3f}; "
+                  f"mean={sum(similarities) / len(similarities):.3f}"
+              )
+
+          for index, day in enumerate(days):
+              cross_similarity = SequenceMatcher(
+                  None, forecasts[PERSON_ORDER[0]][index],
+                  forecasts[PERSON_ORDER[1]][index]
+              ).ratio()
+              assert forecasts[PERSON_ORDER[0]][index] != forecasts[PERSON_ORDER[1]][index]
+              print(f"day {day.isoformat()}: cross-person similarity={cross_similarity:.3f}")
+
+          print("Seven-day horoscope comparison passed; no Telegram, Cloudflare, KV or D1 calls.")
+          PY
+
   daily:
     name: Run daily digest from private source
     if: ${{ github.event_name != 'pull_request' }}
