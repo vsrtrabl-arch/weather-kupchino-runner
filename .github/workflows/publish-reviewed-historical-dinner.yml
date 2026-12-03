@@ -1,0 +1,83 @@
+name: Publish reviewed historical dinner
+on:
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "Date from the reviewed preview artifact, YYYY-MM-DD"
+        required: true
+        type: string
+      preview_run_id:
+        description: "Successful Prepare reviewed historical dinner workflow run ID"
+        required: true
+        type: string
+      source_ref:
+        description: "Private source branch or commit used to create the preview"
+        required: true
+        default: "fix/dinner-image-semantic-qa-20261201"
+        type: string
+      confirm_publish:
+        description: "Explicitly authorize one Telegram post"
+        required: true
+        default: false
+        type: boolean
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: daily-channel-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: ${{ inputs.confirm_publish == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+      - name: Install dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Download exact reviewed preview artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: reviewed-historical-dinner-${{ inputs.target_date }}
+          path: source/reviewed-preview
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.preview_run_id }}
+      - name: Validate artifact and D1 readiness (no Telegram send)
+        working-directory: source
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
+          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
+        run: |
+          set -euo pipefail
+          python -m py_compile historical_dinner_publisher.py dinner_recipes.py delivery_ledger.py
+          python historical_dinner_publisher.py --dry-run --date "$TARGET_DATE" --artifact-dir reviewed-preview
+          python - <<'PY'
+          from delivery_ledger import DeliveryLedger
+          DeliveryLedger().preflight("@WeatherKupchino")
+          print("D1 delivery service preflight passed; no claim or Telegram send was made.")
+          PY
+      - name: Publish exactly one reviewed historical dinner
+        working-directory: source
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
+          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          python historical_dinner_publisher.py --publish --confirm-publish --date "$TARGET_DATE" --artifact-dir reviewed-preview
