@@ -103,6 +103,16 @@ jobs:
               "queued": False,
           }, ensure_ascii=False, indent=2))
           PY
+      - name: Preserve rejected image for visual diagnosis (never publish)
+        if: failure() && hashFiles('source/dinner.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: rejected-historical-dinner-${{ inputs.target_date }}-${{ github.run_id }}
+          path: |
+            source/dinner.png
+            source/dinner_source.jpg
+          if-no-files-found: error
+          retention-days: 3
       - name: Upload immutable preview artifact
         uses: actions/upload-artifact@v4
         with:
