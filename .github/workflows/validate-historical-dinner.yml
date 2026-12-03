@@ -10,7 +10,7 @@ on:
       source_ref:
         description: "Private source branch or commit"
         required: true
-        default: "fix/historical-dinner-backfill-clean-20261203"
+        default: "fix/historical-dinner-ledger-readonly-20261203"
         type: string
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: vsrtrabl-arch/weather-kupchino-daily
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'fix/historical-dinner-backfill-clean-20261203' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'fix/historical-dinner-ledger-readonly-20261203' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
