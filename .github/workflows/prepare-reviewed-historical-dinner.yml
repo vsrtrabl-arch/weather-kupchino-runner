@@ -59,6 +59,7 @@ jobs:
           import hashlib
           import json
           import os
+          import subprocess
           from datetime import date, datetime
           from pathlib import Path
           from zoneinfo import ZoneInfo
@@ -84,6 +85,7 @@ jobs:
           image = Path("dinner.png").read_bytes()
           manifest = {
               "schema_version": 1,
+              "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "date": target.isoformat(),
               "recipe_id": recipe["id"],
               "title": recipe["title"],
