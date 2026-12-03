@@ -6,6 +6,11 @@ on:
         description: "Date from the reviewed preview artifact, YYYY-MM-DD"
         required: true
         type: string
+      recipe_id:
+        description: "Exact recipe ID contained in the reviewed artifact"
+        required: true
+        default: "salad-063"
+        type: string
       preview_run_id:
         description: "Successful Prepare reviewed historical dinner workflow run ID"
         required: true
@@ -13,7 +18,7 @@ on:
       source_ref:
         description: "Private source branch or commit used to create the preview"
         required: true
-        default: "fix/dinner-image-semantic-qa-20261201"
+        default: "fix/historical-dinner-backfill-20261203"
         type: string
       confirm_publish:
         description: "Explicitly authorize one Telegram post"
@@ -65,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m py_compile historical_dinner_publisher.py dinner_recipes.py delivery_ledger.py
-          python historical_dinner_publisher.py --dry-run --date "$TARGET_DATE" --artifact-dir reviewed-preview
+          python historical_dinner_publisher.py --dry-run --date "$TARGET_DATE" --recipe-id "${{ inputs.recipe_id }}" --artifact-dir reviewed-preview
           python - <<'PY'
           from delivery_ledger import DeliveryLedger
           DeliveryLedger().preflight("@WeatherKupchino")
@@ -80,4 +85,4 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           set -euo pipefail
-          python historical_dinner_publisher.py --publish --confirm-publish --date "$TARGET_DATE" --artifact-dir reviewed-preview
+          python historical_dinner_publisher.py --publish --confirm-publish --date "$TARGET_DATE" --recipe-id "${{ inputs.recipe_id }}" --artifact-dir reviewed-preview
