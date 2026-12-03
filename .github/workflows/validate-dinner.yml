@@ -8,7 +8,7 @@ on:
       source_ref:
         description: "Private source branch or commit"
         required: true
-        default: "fix/dinner-image-semantic-qa-20261201"
+        default: "fix/historical-dinner-backfill-20261203"
         type: string
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
       - name: Compile dinner modules and Worker
         working-directory: source
         run: |
-          python -m py_compile dinner_recipes.py dinner_preparer.py dinner_publisher.py dinner_image_qa.py
+          python -m py_compile dinner_recipes.py dinner_preparer.py dinner_publisher.py dinner_image_qa.py historical_dinner_publisher.py
           node --check cloudflare-recovery/worker.js
           node --test tests/test_worker_schedule.mjs
       - name: Run dinner rubric tests
