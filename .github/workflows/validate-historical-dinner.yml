@@ -1,4 +1,4 @@
-name: Validate historical dinner backfill
+name: Validate historical dinner backfill (source QA parser fix)
 on:
   pull_request:
     paths:
