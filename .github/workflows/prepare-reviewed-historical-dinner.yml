@@ -1,0 +1,114 @@
+name: Prepare reviewed historical dinner (no queue, no Telegram)
+on:
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "Historical Moscow date YYYY-MM-DD"
+        required: true
+        type: string
+      recipe_id:
+        description: "Exact recipe ID to restore (for 2026-12-02 use salad-063)"
+        required: true
+        default: "salad-063"
+        type: string
+      source_ref:
+        description: "Private source branch or commit containing dinner image QA"
+        required: true
+        default: "fix/historical-dinner-backfill-clean-20261203"
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: historical-dinner-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: vsrtrabl-arch/weather-kupchino-daily
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+      - name: Install dependencies
+        working-directory: source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Generate and semantically verify historical dinner image (no enqueue)
+        working-directory: source
+        env:
+          TARGET_DATE: ${{ inputs.target_date }}
+          RECIPE_ID: ${{ inputs.recipe_id }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import subprocess
+          from datetime import date, datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          from dinner_preparer import prepare
+          from dinner_recipes import RECIPES, build_caption
+
+          raw = os.environ["TARGET_DATE"]
+          target = date.fromisoformat(raw)
+          if target.isoformat() != raw:
+              raise SystemExit("TARGET_DATE must use YYYY-MM-DD")
+          if target >= datetime.now(ZoneInfo("Europe/Moscow")).date():
+              raise SystemExit("Historical date must be earlier than today in Europe/Moscow")
+
+          recipe_id = os.environ["RECIPE_ID"]
+          matches = [item for item in RECIPES if item.get("id") == recipe_id]
+          if len(matches) != 1:
+              raise SystemExit(f"Unknown or ambiguous recipe ID: {recipe_id}")
+          recipe = matches[0]
+          result = prepare(target, generate_image=True, enqueue=False, output_path=Path("dinner.png"), recipe_id=recipe_id)
+          qa = result.get("image_qa")
+          if not isinstance(qa, dict) or qa.get("status") != "passed" or qa.get("verdict") != "MATCH":
+              raise SystemExit("Image semantic QA did not explicitly pass")
+          image = Path("dinner.png").read_bytes()
+          manifest = {
+              "schema_version": 1,
+              "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "date": target.isoformat(),
+              "recipe_id": recipe["id"],
+              "title": recipe["title"],
+              "caption": build_caption(recipe, target),
+              "image_qa": qa,
+              "image_sha256": hashlib.sha256(image).hexdigest(),
+          }
+          Path("dinner-manifest.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(json.dumps({
+              "date": target.isoformat(), "recipe_id": recipe["id"],
+              "title": recipe["title"], "image_qa": qa,
+              "image_bytes": len(image), "sha256": manifest["image_sha256"],
+              "queued": False,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload immutable preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-historical-dinner-${{ inputs.target_date }}
+          path: |
+            source/dinner.png
+            source/dinner-manifest.json
+          if-no-files-found: error
+          retention-days: 7
