@@ -6,10 +6,15 @@ on:
         description: "Historical Moscow date YYYY-MM-DD"
         required: true
         type: string
+      recipe_id:
+        description: "Exact recipe ID to restore (for 2026-12-02 use salad-063)"
+        required: true
+        default: "salad-063"
+        type: string
       source_ref:
         description: "Private source branch or commit containing dinner image QA"
         required: true
-        default: "fix/dinner-image-semantic-qa-20261201"
+        default: "fix/historical-dinner-backfill-20261203"
         type: string
 permissions:
   contents: read
@@ -45,6 +50,7 @@ jobs:
         working-directory: source
         env:
           TARGET_DATE: ${{ inputs.target_date }}
+          RECIPE_ID: ${{ inputs.recipe_id }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -57,7 +63,7 @@ jobs:
           from pathlib import Path
           from zoneinfo import ZoneInfo
           from dinner_preparer import prepare
-          from dinner_recipes import recipe_for_date, build_caption
+          from dinner_recipes import RECIPES, build_caption
 
           raw = os.environ["TARGET_DATE"]
           target = date.fromisoformat(raw)
@@ -66,8 +72,12 @@ jobs:
           if target >= datetime.now(ZoneInfo("Europe/Moscow")).date():
               raise SystemExit("Historical date must be earlier than today in Europe/Moscow")
 
-          recipe = recipe_for_date(target)
-          result = prepare(target, generate_image=True, enqueue=False, output_path=Path("dinner.png"))
+          recipe_id = os.environ["RECIPE_ID"]
+          matches = [item for item in RECIPES if item.get("id") == recipe_id]
+          if len(matches) != 1:
+              raise SystemExit(f"Unknown or ambiguous recipe ID: {recipe_id}")
+          recipe = matches[0]
+          result = prepare(target, generate_image=True, enqueue=False, output_path=Path("dinner.png"), recipe_id=recipe_id)
           qa = result.get("image_qa")
           if not isinstance(qa, dict) or qa.get("status") != "passed" or qa.get("verdict") != "MATCH":
               raise SystemExit("Image semantic QA did not explicitly pass")
