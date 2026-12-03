@@ -53,6 +53,9 @@ jobs:
         working-directory: source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
 
+      - name: Test scheduled publication time gate
+        run: python .github/scripts/test_daily_schedule_gate.py -v
+
       - name: Validate meme scene and caption catalog
         working-directory: source
         run: |
