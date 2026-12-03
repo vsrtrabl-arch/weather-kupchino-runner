@@ -14,7 +14,7 @@ on:
       source_ref:
         description: "Private source branch or commit containing dinner image QA"
         required: true
-        default: "fix/historical-dinner-backfill-clean-20261203"
+        default: "fix/historical-dinner-ledger-readonly-20261203"
         type: string
 permissions:
   contents: read
