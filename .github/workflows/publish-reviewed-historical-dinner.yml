@@ -18,7 +18,7 @@ on:
       source_ref:
         description: "Private source branch or commit used to create the preview"
         required: true
-        default: "fix/historical-dinner-backfill-20261203"
+        default: "fix/historical-dinner-backfill-clean-20261203"
         type: string
       confirm_publish:
         description: "Explicitly authorize one Telegram post"
