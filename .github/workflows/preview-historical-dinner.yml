@@ -56,10 +56,10 @@ jobs:
           recipe = recipe_for_date(target)
           caption = build_caption(recipe, target)
           preview = (
-              f"Дата: {target.isoformat()}\\n"
-              f"ID рецепта: {recipe['id']}\\n"
-              f"Название: {recipe['title']}\\n\\n"
-              f"{caption}\\n"
+              f"Дата: {target.isoformat()}\n"
+              f"ID рецепта: {recipe['id']}\n"
+              f"Название: {recipe['title']}\n\n"
+              f"{caption}\n"
           )
           Path("dinner-preview.txt").write_text(preview, encoding="utf-8")
           print(f"Validated historical recipe: {recipe['id']} — {recipe['title']}")
