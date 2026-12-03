@@ -126,35 +126,11 @@ jobs:
 
       - name: Gate scheduled publication at 07:05 Moscow time
         id: schedule_gate
+        if: ${{ github.event_name != 'pull_request' }}
         env:
           EVENT_NAME: ${{ github.event_name }}
           ENABLE_SCHEDULED_PUBLISH: ${{ vars.ENABLE_SCHEDULED_PUBLISH }}
-        run: |
-          python - <<'PY'
-          from datetime import datetime, time
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-          import os
-
-          enabled = (
-              os.environ.get("EVENT_NAME") == "schedule"
-              and os.environ.get("ENABLE_SCHEDULED_PUBLISH") == "true"
-          )
-          now = datetime.now(ZoneInfo("Europe/Moscow"))
-          proceed = not enabled or now.time() >= time(7, 5)
-          Path(os.environ["GITHUB_OUTPUT"]).write_text(
-              f"proceed={'true' if proceed else 'false'}\n",
-              encoding="utf-8",
-          )
-          if proceed:
-              print(f"Schedule gate passed at {now:%Y-%m-%d %H:%M:%S %Z}.")
-          else:
-              print(
-                  f"Early scheduled run blocked at {now:%Y-%m-%d %H:%M:%S %Z}; "
-                  "daily publication opens at 07:05 Europe/Moscow. "
-                  "The existing Worker recovery window starts at 07:06."
-              )
-          PY
+        run: python .github/scripts/daily_schedule_gate.py
 
       - name: Verify private source write permission without changing GitHub
         if: ${{ steps.schedule_gate.outputs.proceed == 'true' && ((github.event_name == 'schedule' && vars.ENABLE_SCHEDULED_PUBLISH == 'true') || inputs.publish == true) }}
