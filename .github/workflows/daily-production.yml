@@ -143,7 +143,7 @@ jobs:
           now = datetime.now(ZoneInfo("Europe/Moscow"))
           proceed = not enabled or now.time() >= time(7, 5)
           Path(os.environ["GITHUB_OUTPUT"]).write_text(
-              f"proceed={'true' if proceed else 'false'}\\n",
+              f"proceed={'true' if proceed else 'false'}\n",
               encoding="utf-8",
           )
           if proceed:
