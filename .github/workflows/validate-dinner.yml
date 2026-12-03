@@ -54,3 +54,4 @@ jobs:
 # Revalidate after Worker schedule branch ordering fix.
 
 # Revalidate after Worker KV test mock fix.
+# Revalidate after historical dinner QA verdict parser fix.
