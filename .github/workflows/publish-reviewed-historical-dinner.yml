@@ -57,7 +57,6 @@ jobs:
         uses: actions/github-script@v7
         env:
           PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
-          EXPECTED_SOURCE_REF: ${{ inputs.source_ref }}
         with:
           script: |
             const runId = Number(process.env.PREVIEW_RUN_ID);
@@ -75,8 +74,8 @@ jobs:
               core.setFailed("The selected historical preview run did not complete successfully");
               return;
             }
-            if (run.head_branch !== process.env.EXPECTED_SOURCE_REF) {
-              core.setFailed("Preview run source branch does not match source_ref");
+            if (run.head_branch !== "main") {
+              core.setFailed("Preview workflow run must originate from runner main");
               return;
             }
             if (run.name !== "Prepare reviewed historical dinner (no queue, no Telegram)") {
@@ -101,6 +100,16 @@ jobs:
         run: |
           set -euo pipefail
           python -m py_compile historical_dinner_publisher.py dinner_recipes.py delivery_ledger.py
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+          manifest = json.loads(Path("reviewed-preview/dinner-manifest.json").read_text(encoding="utf-8"))
+          current_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if manifest.get("source_commit") != current_commit:
+              raise SystemExit("Publisher source commit does not match the commit that created the reviewed preview")
+          print("Exact source commit matches preview manifest.")
+          PY
           python historical_dinner_publisher.py --dry-run --date "$TARGET_DATE" --recipe-id "${{ inputs.recipe_id }}" --artifact-dir reviewed-preview
           python - <<'PY'
           from delivery_ledger import DeliveryLedger
