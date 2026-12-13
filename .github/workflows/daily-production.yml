@@ -9,6 +9,7 @@ on:
       - ".github/workflows/daily-production.yml"
       - ".github/workflows/validate-private-source.yml"
       - ".github/workflows/publish-fact.yml"
+      - ".github/workflows/publish-quiz.yml"
   workflow_dispatch:
     inputs:
       publish:
@@ -344,31 +345,6 @@ jobs:
             git push origin HEAD:main
           else
             echo "Fun-day history already persisted."
-          fi
-
-      - name: Publish daily English quiz (idempotent fallback)
-        if: ${{ always() && ((github.event_name == 'schedule' && vars.ENABLE_SCHEDULED_PUBLISH == 'true') || inputs.publish == true) && steps.duplicate_guard.outputs.proceed == 'true' && steps.setup_python.conclusion == 'success' && steps.install_dependencies.conclusion == 'success' }}
-        working-directory: source
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          QUIZ_CHAT_ID: "@WeatherKupchino"
-          QUIZ_WORKER_URL: ${{ secrets.QUIZ_WORKER_URL }}
-          QUIZ_SYNC_SECRET: ${{ secrets.QUIZ_SYNC_SECRET }}
-          QUIZ_REPUBLISH: "false"
-        run: |
-          python -m py_compile quiz_bank.py reserve_quiz.py quiz_telegram.py delivery_ledger.py quiz_publisher.py
-          python -c "from quiz_publisher import publish_daily_quiz; print(publish_daily_quiz())"
-
-      - name: Persist daily quiz question reservation
-        if: ${{ always() && ((github.event_name == 'schedule' && vars.ENABLE_SCHEDULED_PUBLISH == 'true') || inputs.publish == true) && steps.duplicate_guard.outputs.proceed == 'true' && steps.setup_python.conclusion == 'success' && steps.install_dependencies.conclusion == 'success' }}
-        working-directory: source
-        run: |
-          git add quiz_history.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Reserve daily English quiz question"
-            git push origin HEAD:main
-          else
-            echo "No quiz history changes to persist."
           fi
 
       - name: Prepare and queue Planet fact for 13:00 Moscow time
